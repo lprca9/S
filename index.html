@@ -1,0 +1,2164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="مشروع توازن - استبيان قياس وتحسين بيئة العمل بمستشفى الملك فهد التخصصي">
+    <title>مشروع توازن | تجمع تبوك الصحي</title>
+    
+    <!-- Google Fonts: Almarai (Ministry of Health Style) + Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Cairo:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    
+    <style>
+        /* ============================================
+           RESET & VARIABLES
+           ============================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            /* Primary Colors - Tabuk Health Cluster */
+            --color-primary: #1B6FA0;
+            --color-primary-light: #2B8BB8;
+            --color-primary-dark: #0D3F5C;
+            --color-accent: #2BA3B8;
+            --color-accent-light: #4DB8CC;
+            
+            /* Neutral Colors */
+            --color-text-primary: #1A1A1A;
+            --color-text-secondary: #4A4A4A;
+            --color-text-muted: #7A7A7A;
+            --color-bg-primary: #FAFBFC;
+            --color-bg-secondary: #F3F5F7;
+            --color-card: #FFFFFF;
+            --color-border: #D9DFE5;
+            --color-border-light: #E8ECEF;
+            
+            /* Status Colors */
+            --color-success: #0D8659;
+            --color-warning: #D97706;
+            --color-danger: #DC2626;
+            
+            /* Typography */
+            --font-heading: 'Almarai', sans-serif;
+            --font-body: 'Cairo', sans-serif;
+            
+            /* Spacing Scale (8px base) */
+            --spacing-2: 0.25rem;
+            --spacing-4: 0.5rem;
+            --spacing-6: 0.75rem;
+            --spacing-8: 1rem;
+            --spacing-12: 1.5rem;
+            --spacing-16: 2rem;
+            --spacing-20: 2.5rem;
+            --spacing-24: 3rem;
+            --spacing-32: 4rem;
+            
+            /* Border Radius */
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            
+            /* Shadows */
+            --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 12px 24px rgba(0, 0, 0, 0.12);
+            
+            /* Transitions */
+            --transition-fast: 120ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-base: 180ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: 240ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Dark mode */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-text-primary: #F5F5F5;
+                --color-text-secondary: #D4D4D4;
+                --color-text-muted: #A0A0A0;
+                --color-bg-primary: #0F1419;
+                --color-bg-secondary: #1A1F28;
+                --color-card: #1F2937;
+                --color-border: #374151;
+                --color-border-light: #2D3748;
+            }
+        }
+        
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+        
+        /* ============================================
+           GLOBAL STYLES
+           ============================================ */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: var(--font-body);
+            color: var(--color-text-primary);
+            background-color: var(--color-bg-primary);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            font-weight: 400;
+        }
+        
+        /* ============================================
+           HEADER
+           ============================================ */
+        header {
+            background: var(--color-card);
+            border-bottom: 1px solid var(--color-border-light);
+            padding: var(--spacing-12) var(--spacing-16);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-xs);
+        }
+        
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: var(--spacing-20);
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-16);
+            flex: 1;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-12);
+            border-right: 1px solid var(--color-border-light);
+            padding-right: var(--spacing-16);
+        }
+        
+        .logo-image {
+            width: 56px;
+            height: 56px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+        
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-2);
+        }
+        
+        .logo-title {
+            font-family: var(--font-heading);
+            font-size: 1.0625rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            line-height: 1.3;
+            letter-spacing: -0.3px;
+        }
+        
+        .logo-subtitle {
+            font-size: 0.75rem;
+            color: var(--color-text-muted);
+            font-weight: 400;
+            letter-spacing: 0.2px;
+        }
+        
+        .project-name {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-4);
+        }
+        
+        .project-title {
+            font-family: var(--font-heading);
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--color-primary-dark);
+            letter-spacing: -0.2px;
+        }
+        
+        .project-subtitle {
+            font-size: 0.8125rem;
+            color: var(--color-text-muted);
+            font-weight: 400;
+            letter-spacing: 0.1px;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: var(--spacing-12);
+            align-items: center;
+        }
+        
+        .theme-toggle {
+            background: var(--color-bg-secondary);
+            border: 1px solid var(--color-border-light);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.125rem;
+            transition: all var(--transition-fast);
+            color: var(--color-text-primary);
+        }
+        
+        .theme-toggle:hover {
+            background-color: var(--color-border-light);
+            border-color: var(--color-accent);
+        }
+        
+        .theme-toggle:focus {
+            outline: 2px solid var(--color-accent);
+            outline-offset: 2px;
+        }
+        
+        .admin-btn {
+            background: none;
+            border: none;
+            color: var(--color-text-muted);
+            cursor: pointer;
+            font-size: 0.8125rem;
+            transition: color var(--transition-fast);
+            padding: var(--spacing-6) var(--spacing-8);
+            font-family: var(--font-body);
+            font-weight: 500;
+        }
+        
+        .admin-btn:hover {
+            color: var(--color-accent);
+        }
+        
+        /* ============================================
+           HERO SECTION
+           ============================================ */
+        .hero {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+            color: white;
+            padding: var(--spacing-32) var(--spacing-16);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -40%;
+            right: -5%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        
+        .hero-content {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .hospital-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 50px;
+            padding: var(--spacing-8) var(--spacing-16);
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: var(--spacing-16);
+            animation: fadeInDown 0.6s ease-out;
+            backdrop-filter: blur(8px);
+            letter-spacing: 0.3px;
+        }
+        
+        .hero h1 {
+            font-family: var(--font-heading);
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: var(--spacing-12);
+            line-height: 1.1;
+            animation: fadeInDown 0.6s ease-out 0.1s both;
+            letter-spacing: -0.5px;
+        }
+        
+        .hero p {
+            font-size: 1.25rem;
+            margin-bottom: var(--spacing-12);
+            opacity: 0.95;
+            animation: fadeInUp 0.6s ease-out 0.2s both;
+            font-weight: 400;
+            line-height: 1.5;
+        }
+        
+        .hero-meta {
+            font-size: 0.9375rem;
+            opacity: 0.9;
+            margin-bottom: var(--spacing-20);
+            animation: fadeInUp 0.6s ease-out 0.3s both;
+            font-weight: 400;
+        }
+        
+        .confidentiality-notice {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-16);
+            margin-bottom: var(--spacing-20);
+            font-size: 0.9375rem;
+            line-height: 1.7;
+            backdrop-filter: blur(8px);
+            animation: fadeInUp 0.6s ease-out 0.4s both;
+            font-weight: 400;
+        }
+        
+        .cta-primary {
+            display: inline-block;
+            background: white;
+            color: var(--color-primary);
+            padding: var(--spacing-12) var(--spacing-24);
+            border-radius: var(--radius-lg);
+            border: none;
+            font-family: var(--font-heading);
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--transition-base);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            animation: fadeInUp 0.6s ease-out 0.5s both;
+            letter-spacing: -0.2px;
+        }
+        
+        .cta-primary:hover {
+            background: #f8f9fa;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .cta-primary:focus {
+            outline: 2px solid white;
+            outline-offset: 2px;
+        }
+        
+        .cta-primary:active {
+            transform: translateY(0);
+        }
+        
+        /* ============================================
+           SURVEY SECTION
+           ============================================ */
+        .survey-section {
+            max-width: 900px;
+            margin: var(--spacing-32) auto;
+            padding: 0 var(--spacing-16);
+            display: none;
+        }
+        
+        .survey-section.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out;
+        }
+        
+        .form-card {
+            background: var(--color-card);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-24);
+            box-shadow: var(--shadow-md);
+            border-top: 3px solid var(--color-accent);
+        }
+        
+        .progress-container {
+            margin-bottom: var(--spacing-24);
+        }
+        
+        .progress-label {
+            font-size: 0.8125rem;
+            color: var(--color-text-muted);
+            margin-bottom: var(--spacing-8);
+            display: flex;
+            justify-content: space-between;
+            font-family: var(--font-heading);
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 5px;
+            background: var(--color-border-light);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-accent), var(--color-accent-light));
+            border-radius: 3px;
+            transition: width var(--transition-slow);
+            width: 0%;
+        }
+        
+        /* Form Group */
+        .form-group {
+            margin-bottom: var(--spacing-20);
+        }
+        
+        .form-label {
+            display: block;
+            font-family: var(--font-heading);
+            font-weight: 700;
+            margin-bottom: var(--spacing-8);
+            color: var(--color-text-primary);
+            font-size: 0.9375rem;
+            letter-spacing: -0.1px;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: var(--spacing-12) var(--spacing-12);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            background: var(--color-card);
+            color: var(--color-text-primary);
+            font-family: var(--font-body);
+            font-size: 0.9375rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-weight: 400;
+        }
+        
+        .form-select:hover {
+            border-color: var(--color-accent);
+        }
+        
+        .form-select:focus {
+            outline: none;
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 3px rgba(27, 111, 160, 0.1);
+        }
+        
+        /* Likert Scale */
+        .likert-group {
+            margin-bottom: var(--spacing-24);
+            padding: var(--spacing-16);
+            background: var(--color-bg-secondary);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--color-border-light);
+        }
+        
+        .likert-question {
+            font-family: var(--font-heading);
+            font-weight: 700;
+            margin-bottom: var(--spacing-16);
+            color: var(--color-text-primary);
+            font-size: 0.9375rem;
+            letter-spacing: -0.1px;
+        }
+        
+        .likert-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(85px, 1fr));
+            gap: var(--spacing-8);
+        }
+        
+        .likert-option {
+            position: relative;
+        }
+        
+        .likert-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+        
+        .likert-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-12);
+            border: 1.5px solid var(--color-border);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            background: var(--color-card);
+            min-height: 100px;
+            text-align: center;
+            font-size: 0.8125rem;
+            font-weight: 500;
+        }
+        
+        .likert-option input[type="radio"]:checked + .likert-label {
+            background: linear-gradient(135deg, var(--color-accent), var(--color-accent-light));
+            color: white;
+            border-color: var(--color-accent);
+            transform: scale(1.04);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .likert-option input[type="radio"]:focus + .likert-label {
+            outline: 2px solid var(--color-accent);
+            outline-offset: 2px;
+        }
+        
+        .likert-label:hover {
+            border-color: var(--color-accent);
+            background: var(--color-bg-secondary);
+        }
+        
+        .likert-value {
+            font-weight: 700;
+            font-size: 1.25rem;
+            margin-bottom: var(--spacing-4);
+            font-family: var(--font-heading);
+        }
+        
+        .likert-text {
+            font-size: 0.75rem;
+            opacity: 0.85;
+            font-weight: 400;
+        }
+        
+        /* Textarea */
+        .form-textarea {
+            width: 100%;
+            padding: var(--spacing-12);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            background: var(--color-card);
+            color: var(--color-text-primary);
+            font-family: var(--font-body);
+            font-size: 0.9375rem;
+            resize: vertical;
+            min-height: 120px;
+            transition: all var(--transition-fast);
+            font-weight: 400;
+        }
+        
+        .form-textarea:hover {
+            border-color: var(--color-accent);
+        }
+        
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 3px rgba(27, 111, 160, 0.1);
+        }
+        
+        /* Form Actions */
+        .form-actions {
+            display: flex;
+            gap: var(--spacing-12);
+            justify-content: center;
+            margin-top: var(--spacing-24);
+            flex-wrap: wrap;
+        }
+        
+        .btn-submit {
+            padding: var(--spacing-12) var(--spacing-24);
+            border-radius: var(--radius-lg);
+            border: none;
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 0.9375rem;
+            cursor: pointer;
+            transition: all var(--transition-base);
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
+            color: white;
+            box-shadow: var(--shadow-md);
+            letter-spacing: -0.1px;
+        }
+        
+        .btn-submit:hover:not(:disabled) {
+            background: linear-gradient(135deg, var(--color-primary-dark), var(--color-primary));
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .btn-submit:focus {
+            outline: 2px solid var(--color-accent);
+            outline-offset: 2px;
+        }
+        
+        .btn-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* Error Messages */
+        .error-message {
+            color: var(--color-danger);
+            font-size: 0.8125rem;
+            margin-top: var(--spacing-6);
+            display: none;
+            font-weight: 500;
+        }
+        
+        .error-message.show {
+            display: block;
+            animation: shake 0.3s ease-in-out;
+        }
+        
+        .form-group.error .form-select,
+        .form-group.error .form-textarea {
+            border-color: var(--color-danger);
+            background-color: rgba(220, 38, 38, 0.04);
+        }
+        
+        /* Privacy Notice */
+        .privacy-notice {
+            background: linear-gradient(135deg, rgba(27, 111, 160, 0.04), rgba(43, 163, 184, 0.04));
+            border-radius: var(--radius-md);
+            padding: var(--spacing-16);
+            margin-top: var(--spacing-20);
+            font-size: 0.8125rem;
+            color: var(--color-text-secondary);
+            line-height: 1.7;
+            border-left: 3px solid var(--color-accent);
+            font-weight: 400;
+        }
+        
+        /* ============================================
+           THANK YOU SECTION
+           ============================================ */
+        .thank-you-section {
+            max-width: 600px;
+            margin: var(--spacing-32) auto;
+            padding: var(--spacing-16);
+            text-align: center;
+            display: none;
+        }
+        
+        .thank-you-section.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out;
+        }
+        
+        .thank-you-card {
+            background: var(--color-card);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-32);
+            box-shadow: var(--shadow-lg);
+            border-top: 3px solid var(--color-accent);
+        }
+        
+        .check-icon {
+            font-size: 4rem;
+            margin-bottom: var(--spacing-16);
+            animation: scaleIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        .thank-you-title {
+            font-family: var(--font-heading);
+            font-size: 1.875rem;
+            font-weight: 800;
+            color: var(--color-primary);
+            margin-bottom: var(--spacing-12);
+            letter-spacing: -0.3px;
+        }
+        
+        .thank-you-message {
+            color: var(--color-text-secondary);
+            margin-bottom: var(--spacing-20);
+            line-height: 1.8;
+            font-size: 1rem;
+            font-weight: 400;
+        }
+        
+        .thank-you-actions {
+            display: flex;
+            gap: var(--spacing-12);
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn-action {
+            padding: var(--spacing-12) var(--spacing-20);
+            border-radius: var(--radius-lg);
+            border: none;
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 0.9375rem;
+            cursor: pointer;
+            transition: all var(--transition-base);
+            letter-spacing: -0.1px;
+        }
+        
+        .btn-home {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
+            color: white;
+        }
+        
+        .btn-home:hover {
+            background: linear-gradient(135deg, var(--color-primary-dark), var(--color-primary));
+            transform: translateY(-2px);
+        }
+        
+        .btn-dashboard {
+            background: var(--color-accent);
+            color: white;
+        }
+        
+        .btn-dashboard:hover {
+            background: #2191A6;
+            transform: translateY(-2px);
+        }
+        
+        /* ============================================
+           DASHBOARD SECTION
+           ============================================ */
+        .dashboard-section {
+            max-width: 1400px;
+            margin: var(--spacing-32) auto;
+            padding: 0 var(--spacing-16);
+            display: none;
+        }
+        
+        .dashboard-section.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out;
+        }
+        
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-24);
+            flex-wrap: wrap;
+            gap: var(--spacing-16);
+        }
+        
+        .dashboard-title {
+            font-family: var(--font-heading);
+            font-size: 1.875rem;
+            font-weight: 800;
+            color: var(--color-primary);
+            letter-spacing: -0.3px;
+        }
+        
+        .dashboard-filters {
+            display: flex;
+            gap: var(--spacing-12);
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .dashboard-filter-label {
+            font-family: var(--font-heading);
+            font-weight: 700;
+            color: var(--color-text-primary);
+            font-size: 0.9375rem;
+        }
+        
+        .dashboard-filter-select {
+            padding: var(--spacing-8) var(--spacing-12);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            background: var(--color-card);
+            color: var(--color-text-primary);
+            font-family: var(--font-body);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-size: 0.9375rem;
+        }
+        
+        .dashboard-filter-select:hover {
+            border-color: var(--color-accent);
+        }
+        
+        .dashboard-filter-select:focus {
+            outline: none;
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 3px rgba(27, 111, 160, 0.1);
+        }
+        
+        /* KPI Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: var(--spacing-16);
+            margin-bottom: var(--spacing-24);
+        }
+        
+        .kpi-card {
+            background: var(--color-card);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-16);
+            box-shadow: var(--shadow-sm);
+            border-top: 3px solid var(--color-accent);
+            transition: all var(--transition-fast);
+        }
+        
+        .kpi-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+        
+        .kpi-card.status-green {
+            border-top-color: var(--color-success);
+        }
+        
+        .kpi-card.status-amber {
+            border-top-color: var(--color-warning);
+        }
+        
+        .kpi-card.status-red {
+            border-top-color: var(--color-danger);
+        }
+        
+        .kpi-label {
+            font-size: 0.8125rem;
+            color: var(--color-text-muted);
+            margin-bottom: var(--spacing-8);
+            font-family: var(--font-heading);
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+        
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--color-primary);
+            font-family: var(--font-heading);
+            margin-bottom: var(--spacing-6);
+        }
+        
+        .kpi-status {
+            font-size: 0.75rem;
+            padding: var(--spacing-4) var(--spacing-8);
+            border-radius: 4px;
+            display: inline-block;
+            font-weight: 700;
+            letter-spacing: 0.1px;
+        }
+        
+        .kpi-status.good {
+            background: rgba(13, 134, 89, 0.1);
+            color: var(--color-success);
+        }
+        
+        .kpi-status.warning {
+            background: rgba(217, 119, 6, 0.1);
+            color: var(--color-warning);
+        }
+        
+        .kpi-status.poor {
+            background: rgba(220, 38, 38, 0.1);
+            color: var(--color-danger);
+        }
+        
+        /* Charts */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: var(--spacing-20);
+            margin-bottom: var(--spacing-24);
+        }
+        
+        .chart-card {
+            background: var(--color-card);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-20);
+            box-shadow: var(--shadow-sm);
+            border-top: 3px solid var(--color-accent);
+        }
+        
+        .chart-title {
+            font-family: var(--font-heading);
+            font-weight: 700;
+            margin-bottom: var(--spacing-16);
+            color: var(--color-text-primary);
+            font-size: 1rem;
+            letter-spacing: -0.1px;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+        
+        /* Data Table */
+        .table-card {
+            background: var(--color-card);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-20);
+            box-shadow: var(--shadow-sm);
+            overflow-x: auto;
+            border-top: 3px solid var(--color-accent);
+        }
+        
+        .table-title {
+            font-family: var(--font-heading);
+            font-weight: 700;
+            margin-bottom: var(--spacing-16);
+            color: var(--color-text-primary);
+            font-size: 1rem;
+            letter-spacing: -0.1px;
+        }
+        
+        .table-actions {
+            display: flex;
+            gap: var(--spacing-12);
+            margin-bottom: var(--spacing-16);
+            flex-wrap: wrap;
+        }
+        
+        .btn-export {
+            padding: var(--spacing-8) var(--spacing-16);
+            background: linear-gradient(135deg, var(--color-accent), var(--color-accent-light));
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-family: var(--font-heading);
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-size: 0.8125rem;
+            letter-spacing: -0.1px;
+        }
+        
+        .btn-export:hover {
+            background: linear-gradient(135deg, #2191A6, #3CB8CC);
+            transform: translateY(-1px);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8125rem;
+        }
+        
+        thead {
+            background: var(--color-bg-secondary);
+        }
+        
+        th {
+            padding: var(--spacing-12);
+            text-align: right;
+            font-family: var(--font-heading);
+            font-weight: 700;
+            color: var(--color-text-primary);
+            border-bottom: 1px solid var(--color-border-light);
+            cursor: pointer;
+            user-select: none;
+            font-size: 0.8125rem;
+            letter-spacing: 0.1px;
+        }
+        
+        th:hover {
+            background: var(--color-border-light);
+        }
+        
+        td {
+            padding: var(--spacing-12);
+            border-bottom: 1px solid var(--color-border-light);
+            color: var(--color-text-secondary);
+        }
+        
+        tbody tr:hover {
+            background: var(--color-bg-secondary);
+        }
+        
+        .table-empty {
+            text-align: center;
+            padding: var(--spacing-20);
+            color: var(--color-text-muted);
+        }
+        
+        /* ============================================
+           ADMIN MODAL
+           ============================================ */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: var(--color-card);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-24);
+            max-width: 400px;
+            width: 90%;
+            box-shadow: var(--shadow-xl);
+            animation: slideUp 0.3s ease-out;
+            border-top: 3px solid var(--color-accent);
+        }
+        
+        .modal-header {
+            font-family: var(--font-heading);
+            font-size: 1.375rem;
+            font-weight: 800;
+            color: var(--color-primary);
+            margin-bottom: var(--spacing-16);
+            letter-spacing: -0.2px;
+        }
+        
+        .modal-input {
+            width: 100%;
+            padding: var(--spacing-12);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            background: var(--color-card);
+            color: var(--color-text-primary);
+            font-family: var(--font-body);
+            font-size: 0.9375rem;
+            margin-bottom: var(--spacing-16);
+            transition: all var(--transition-fast);
+        }
+        
+        .modal-input:focus {
+            outline: none;
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 3px rgba(27, 111, 160, 0.1);
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: var(--spacing-12);
+            justify-content: flex-end;
+        }
+        
+        .btn-modal {
+            padding: var(--spacing-8) var(--spacing-16);
+            border: none;
+            border-radius: var(--radius-md);
+            font-family: var(--font-heading);
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-size: 0.8125rem;
+            letter-spacing: -0.1px;
+        }
+        
+        .btn-modal-cancel {
+            background: var(--color-border-light);
+            color: var(--color-text-primary);
+        }
+        
+        .btn-modal-cancel:hover {
+            background: var(--color-border);
+        }
+        
+        .btn-modal-submit {
+            background: var(--color-accent);
+            color: white;
+        }
+        
+        .btn-modal-submit:hover {
+            background: #2191A6;
+        }
+        
+        /* ============================================
+           ANIMATIONS
+           ============================================ */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.4);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+        
+        /* ============================================
+           RESPONSIVE DESIGN
+           ============================================ */
+        @media (max-width: 768px) {
+            :root {
+                --spacing-32: 2rem;
+                --spacing-24: 1.5rem;
+            }
+            
+            .header-container {
+                flex-direction: column;
+                gap: var(--spacing-12);
+            }
+            
+            .header-left {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .logo-section {
+                border-right: none;
+                border-bottom: 1px solid var(--color-border-light);
+                padding-right: 0;
+                padding-bottom: var(--spacing-12);
+                width: 100%;
+            }
+            
+            .hero {
+                padding: var(--spacing-24) var(--spacing-16);
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .hero p {
+                font-size: 1.0625rem;
+            }
+            
+            .form-card {
+                padding: var(--spacing-16);
+            }
+            
+            .likert-options {
+                grid-template-columns: repeat(auto-fit, minmax(65px, 1fr));
+            }
+            
+            .likert-label {
+                min-height: 90px;
+                padding: var(--spacing-8);
+                font-size: 0.75rem;
+            }
+            
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .kpi-grid {
+                grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            }
+            
+            table {
+                font-size: 0.75rem;
+            }
+            
+            th, td {
+                padding: var(--spacing-8);
+            }
+        }
+        
+        /* ============================================
+           PRINT STYLES
+           ============================================ */
+        @media print {
+            body {
+                background: white;
+            }
+            
+            header,
+            .hero,
+            .form-actions,
+            .thank-you-actions,
+            .dashboard-filters,
+            .table-actions,
+            .admin-btn,
+            .theme-toggle {
+                display: none;
+            }
+            
+            .dashboard-section {
+                max-width: 100%;
+            }
+            
+            .kpi-card,
+            .chart-card,
+            .table-card {
+                page-break-inside: avoid;
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+            
+            .chart-container {
+                height: 250px;
+            }
+            
+            table {
+                width: 100%;
+            }
+            
+            th, td {
+                border: 1px solid #ddd;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <header>
+        <div class="header-container">
+            <div class="header-left">
+                <div class="logo-section">
+                    <svg class="logo-image" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#1B6FA0;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#2BA3B8;stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+                        <path d="M 100 20 Q 110 50 130 60 Q 110 70 100 100 Q 90 70 70 60 Q 90 50 100 20" fill="url(#logoGradient)"/>
+                        <path d="M 100 20 Q 110 50 130 60 Q 110 70 100 100 Q 90 70 70 60 Q 90 50 100 20" fill="url(#logoGradient)" transform="rotate(72 100 100)"/>
+                        <path d="M 100 20 Q 110 50 130 60 Q 110 70 100 100 Q 90 70 70 60 Q 90 50 100 20" fill="url(#logoGradient)" transform="rotate(144 100 100)"/>
+                        <path d="M 100 20 Q 110 50 130 60 Q 110 70 100 100 Q 90 70 70 60 Q 90 50 100 20" fill="url(#logoGradient)" transform="rotate(216 100 100)"/>
+                        <path d="M 100 20 Q 110 50 130 60 Q 110 70 100 100 Q 90 70 70 60 Q 90 50 100 20" fill="url(#logoGradient)" transform="rotate(288 100 100)"/>
+                        <circle cx="100" cy="100" r="25" fill="white" stroke="url(#logoGradient)" stroke-width="3"/>
+                        <path d="M 100 95 L 105 90 Q 108 87 110 90 Q 108 95 100 102 Q 92 95 90 90 Q 92 87 95 90 Z" fill="url(#logoGradient)"/>
+                    </svg>
+                    <div class="logo-text">
+                        <div class="logo-title">تجمع تبوك الصحي</div>
+                        <div class="logo-subtitle">Tabuk Health Cluster</div>
+                    </div>
+                </div>
+                <div class="project-name">
+                    <div class="project-title">مشروع توازن</div>
+                    <div class="project-subtitle">استبيان بيئة العمل</div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="theme-toggle" id="themeToggle" aria-label="تبديل الثيم">🌙</button>
+                <button class="admin-btn" id="adminBtn" aria-label="الوصول الإداري">⚙️ إداري</button>
+            </div>
+        </div>
+    </header>
+    
+    <!-- HERO SECTION -->
+    <section class="hero" id="heroSection">
+        <div class="hero-content">
+            <div class="hospital-badge">🏥 مستشفى الملك فهد التخصصي - تبوك</div>
+            <h1>مشروع توازن</h1>
+            <p>لقياس وتحسين بيئة العمل</p>
+            <p class="hero-meta">شارك برأيك وساعدنا في بناء بيئة أكثر توازنًا</p>
+            
+            <div class="confidentiality-notice">
+                <strong>🔒 تنبيه الخصوصية والسرية:</strong><br>
+                هذا الاستبيان مخصص لموظفي مستشفى الملك فهد التخصصي بتبوك فقط. جميع الإجابات تخضع للسرية التامة ولن يتم الكشف عن هويتك. تُستخدم البيانات حصراً لتحسين بيئة العمل وفقاً لسياسات الموارد البشرية.
+            </div>
+            
+            <p class="hero-meta">⏱️ المدة المتوقعة: 60–90 ثانية</p>
+            <button class="cta-primary" id="startSurveyBtn">ابدأ الاستبيان</button>
+        </div>
+    </section>
+    
+    <!-- SURVEY FORM -->
+    <section class="survey-section" id="surveySection">
+        <div class="form-card">
+            <div class="progress-container">
+                <div class="progress-label">
+                    <span>تقدم الاستبيان</span>
+                    <span id="progressPercent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+            
+            <form id="surveyForm">
+                <div class="form-group">
+                    <label for="department" class="form-label">القسم / الإدارة</label>
+                    <select id="department" name="department" class="form-select" required>
+                        <option value="">اختر قسمك...</option>
+                        <option value="تمريض">تمريض</option>
+                        <option value="طوارئ">طوارئ</option>
+                        <option value="إداري">إداري</option>
+                        <option value="عيادات">عيادات</option>
+                    </select>
+                    <div class="error-message" id="error-department">يرجى اختيار القسم</div>
+                </div>
+                
+                <div class="likert-group">
+                    <div class="likert-question">1. الرضا العام عن بيئة العمل</div>
+                    <div class="likert-options">
+                        <label class="likert-option">
+                            <input type="radio" name="q1" value="1" required>
+                            <span class="likert-label">
+                                <span class="likert-value">1</span>
+                                <span class="likert-text">غير راضٍ</span>
+                            </span>
+                        </label>
+                        <label class="likert-option">
+                            <input type="radio" name="q1" value="2">
+                            <span class="likert-label">
+                                <span class="likert-value">2</span>
+                                <span class="likert-text">أقل من المتوسط</span>
+                            </span>
+                        </label>
+                        <label class="likert-option">
+                            <input type="radio" name="q1" value="3">
+                            <span class="likert-label">
+                                <span class="likert-value">3</span>
+                                <span class="likert-text">محايد</span>
+                            </span>
+                        </label>
+                        <label class="likert-option">
+                            <input type="radio" name="q1" value="4">
+                            <span class="likert-label">
+                                <span class="likert-value">4</span>
+                                <span class="likert-text">راضٍ</span>
+                            </span>
+                        </label>
+                        <label class="likert-option">
+                            <input type="radio" name="q1" value="5">
+                            <span class="likert-label">
+                                <span class="likert-value">5</span>
+                                <span class="likert-text">راضٍ جداً</span>
+                            </span>
+                        </label>
+                    </div>
+                    <div class="error-message" id="error-q1">يرجى الإجابة على هذا السؤال</div>
+                </div>
+                
+                <div class="likert-group">
+                    <div class="likert-question">2. وضوح المهام والمسؤوليات</div>
+                    <div class="likert-options">
+                        <label class="likert-option">
+                            <input type="radio" name="q2" value="1" required>
+                            <span class="likert-label">
+                                <span class="likert-value">1</span>
+                                <span class="likert-text">غير واضح</span>
+                            </span>
+                        </label>
+                        <label class="likert-option">
+                            <input type="radio" name="q2" value="2">
+                            <span class="likert-label">
+                                <span class="likert-value">2</span>
+                                <span class="likert-text">أقل من المتوسط</span>
+                            </span>
+                        </label>
+                        <label class="likert-option">
+                            <input type="radio" name="q2" value="3">
+                            <span class="likert-label">
+                                <span class="likert-value">3</span>
+                                <span class="likert-text">محايد</span>
+                            </span>
+                        </label>
+                        <label class="likert-option">
+                            <input type="radio" name="q2" value="4">
+                            <span class="likert-label">
+                                <span class="likert-value">4</span>
+                                <span class="likert-text">واضح</span>
+                            </span>
+                        </label>
+                        <label class="likert-option">
+                            <input type="radio" name="q2" value="5">
+                            <span class="likert-label">
+                                <span class="likert-value">5</span>
+                                <span class="likert-text">واضح جداً</span>
+                            </span>
+                        </label>
+                    </div>
+                    <div class="error-message" id="error-q2">يرجى الإجابة على هذا السؤال</div>
+                </div>
+                
+                <div class="likert-group">
+                    <div class="likert-question">3. دعم الإدارة المباشرة</div>
+                    <div class="likert-options">
+                        <label class="likert-option">
+                            <input type="radio" name="q3" value="1" required>
+                            <span class="likert-label">
+                                <span class="likert-value">1</span>
+                                <span class="likert-text">ضعيف جداً</span>
+                            </span>
+                        </label>
+                        <label class="likert-option">
+                            <input type="radio" name="q3" value="2">
+                            <span class="likert-label">
+                                <span class="likert-value">2</span>
+                                <span class="likert-text">ضعيف</span>
+                            </span>
+                        </label>
+                        <label class="likert-option">
+                            <input type="radio" name="q3" value="3">
+                            <span class="likert-label">
+                                <span class="likert-value">3</span>
+                                <span class="likert-text">محايد</span>
+                            </span>
+                        </label>
+                        <label class="likert-option">
+                            <input type="radio" name="q3" value="4">
+                            <span class="likert-label">
+                                <span class="likert-value">4</span>
+                                <span class="likert-text">قوي</span>
+                            </span>
+                        </label>
+                        <label class="likert-option">
+                            <input type="radio" name="q3" value="5">
+                            <span class="likert-label">
+                                <span class="likert-value">5</span>
+                                <span class="likert-text">قوي جداً</span>
+                            </span>
+                        </label>
+                    </div>
+                    <div class="error-message" id="error-q3">يرجى الإجابة على هذا السؤال</div>
+                </div>
+                
+                <div class="likert-group">
+                    <div class="likert-question">4. التواصل بالمستجدات الإدارية</div>
+                    <div class="likert-options">
+                        <label class="likert-option">
+                            <input type="radio" name="q4" value="1" required>
+                            <span class="likert-label">
+                                <span class="likert-value">1</span>
+                                <span class="likert-text">سيء جداً</span>
+                            </span>
+                        </label>
+                        <label class="likert-option">
+                            <input type="radio" name="q4" value="2">
+                            <span class="likert-label">
+                                <span class="likert-value">2</span>
+                                <span class="likert-text">سيء</span>
+                            </span>
+                        </label>
+                        <label class="likert-option">
+                            <input type="radio" name="q4" value="3">
+                            <span class="likert-label">
+                                <span class="likert-value">3</span>
+                                <span class="likert-text">محايد</span>
+                            </span>
+                        </label>
+                        <label class="likert-option">
+                            <input type="radio" name="q4" value="4">
+                            <span class="likert-label">
+                                <span class="likert-value">4</span>
+                                <span class="likert-text">جيد</span>
+                            </span>
+                        </label>
+                        <label class="likert-option">
+                            <input type="radio" name="q4" value="5">
+                            <span class="likert-label">
+                                <span class="likert-value">5</span>
+                                <span class="likert-text">جيد جداً</span>
+                            </span>
+                        </label>
+                    </div>
+                    <div class="error-message" id="error-q4">يرجى الإجابة على هذا السؤال</div>
+                </div>
+                
+                <div class="likert-group">
+                    <div class="likert-question">5. التقدير والتحفيز</div>
+                    <div class="likert-options">
+                        <label class="likert-option">
+                            <input type="radio" name="q5" value="1" required>
+                            <span class="likert-label">
+                                <span class="likert-value">1</span>
+                                <span class="likert-text">غير كافٍ</span>
+                            </span>
+                        </label>
+                        <label class="likert-option">
+                            <input type="radio" name="q5" value="2">
+                            <span class="likert-label">
+                                <span class="likert-value">2</span>
+                                <span class="likert-text">أقل من المتوسط</span>
+                            </span>
+                        </label>
+                        <label class="likert-option">
+                            <input type="radio" name="q5" value="3">
+                            <span class="likert-label">
+                                <span class="likert-value">3</span>
+                                <span class="likert-text">محايد</span>
+                            </span>
+                        </label>
+                        <label class="likert-option">
+                            <input type="radio" name="q5" value="4">
+                            <span class="likert-label">
+                                <span class="likert-value">4</span>
+                                <span class="likert-text">كافٍ</span>
+                            </span>
+                        </label>
+                        <label class="likert-option">
+                            <input type="radio" name="q5" value="5">
+                            <span class="likert-label">
+                                <span class="likert-value">5</span>
+                                <span class="likert-text">كافٍ جداً</span>
+                            </span>
+                        </label>
+                    </div>
+                    <div class="error-message" id="error-q5">يرجى الإجابة على هذا السؤال</div>
+                </div>
+                
+                <div class="likert-group">
+                    <div class="likert-question">6. التوازن بين العمل والحياة</div>
+                    <div class="likert-options">
+                        <label class="likert-option">
+                            <input type="radio" name="q6" value="1" required>
+                            <span class="likert-label">
+                                <span class="likert-value">1</span>
+                                <span class="likert-text">ضعيف جداً</span>
+                            </span>
+                        </label>
+                        <label class="likert-option">
+                            <input type="radio" name="q6" value="2">
+                            <span class="likert-label">
+                                <span class="likert-value">2</span>
+                                <span class="likert-text">ضعيف</span>
+                            </span>
+                        </label>
+                        <label class="likert-option">
+                            <input type="radio" name="q6" value="3">
+                            <span class="likert-label">
+                                <span class="likert-value">3</span>
+                                <span class="likert-text">محايد</span>
+                            </span>
+                        </label>
+                        <label class="likert-option">
+                            <input type="radio" name="q6" value="4">
+                            <span class="likert-label">
+                                <span class="likert-value">4</span>
+                                <span class="likert-text">جيد</span>
+                            </span>
+                        </label>
+                        <label class="likert-option">
+                            <input type="radio" name="q6" value="5">
+                            <span class="likert-label">
+                                <span class="likert-value">5</span>
+                                <span class="likert-text">جيد جداً</span>
+                            </span>
+                        </label>
+                    </div>
+                    <div class="error-message" id="error-q6">يرجى الإجابة على هذا السؤال</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="openQuestion" class="form-label">ما أهم أمر تتمنى تحسينه؟ (اختياري)</label>
+                    <textarea id="openQuestion" class="form-textarea" placeholder="شارك أفكارك وملاحظاتك..."></textarea>
+                </div>
+                
+                <div class="privacy-notice">
+                    <strong>🔒 ملاحظة الخصوصية والسرية:</strong><br>
+                    تُستخدم بيانات هذا الاستبيان لأغراض تحسين بيئة العمل بمستشفى الملك فهد التخصصي فقط. تحفظ بشكل سري وفق سياسات الموارد البشرية ولن يتم الكشف عن هويتك تحت أي ظرف من الظروف.
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn-submit">إرسال الاستبيان</button>
+                </div>
+            </form>
+        </div>
+    </section>
+    
+    <!-- THANK YOU SECTION -->
+    <section class="thank-you-section" id="thankYouSection">
+        <div class="thank-you-card">
+            <div class="check-icon">✓</div>
+            <h2 class="thank-you-title">تم الإرسال بنجاح</h2>
+            <p class="thank-you-message">
+                شكرًا لمساهمتك في تحسين بيئة العمل بمستشفى الملك فهد التخصصي بتبوك. آراؤك مهمة جداً لنا.
+            </p>
+            <div class="thank-you-actions">
+                <button class="btn-action btn-home" id="backHomeBtn">عودة للرئيسية</button>
+                <button class="btn-action btn-dashboard" id="viewDashboardBtn">عرض الملخّص التنفيذي</button>
+            </div>
+        </div>
+    </section>
+    
+    <!-- DASHBOARD SECTION -->
+    <section class="dashboard-section" id="dashboardSection">
+        <div class="dashboard-header">
+            <h2 class="dashboard-title">الملخّص التنفيذي</h2>
+            <div class="dashboard-filters">
+                <label for="departmentFilter" class="dashboard-filter-label">تصفية حسب القسم:</label>
+                <select id="departmentFilter" class="dashboard-filter-select">
+                    <option value="">جميع الأقسام</option>
+                    <option value="تمريض">تمريض</option>
+                    <option value="طوارئ">طوارئ</option>
+                    <option value="إداري">إداري</option>
+                    <option value="عيادات">عيادات</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">المتوسط العام</div>
+                <div class="kpi-value" id="kpiOverall">-</div>
+                <div class="kpi-status good" id="statusOverall">-</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">الرضا العام</div>
+                <div class="kpi-value" id="kpiQ1">-</div>
+                <div class="kpi-status good" id="statusQ1">-</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">دعم الإدارة</div>
+                <div class="kpi-value" id="kpiQ3">-</div>
+                <div class="kpi-status good" id="statusQ3">-</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">التواصل</div>
+                <div class="kpi-value" id="kpiQ4">-</div>
+                <div class="kpi-status good" id="statusQ4">-</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">التقدير والتحفيز</div>
+                <div class="kpi-value" id="kpiQ5">-</div>
+                <div class="kpi-status good" id="statusQ5">-</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">التوازن</div>
+                <div class="kpi-value" id="kpiQ6">-</div>
+                <div class="kpi-status good" id="statusQ6">-</div>
+            </div>
+        </div>
+        
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3 class="chart-title">متوسط الأسئلة</h3>
+                <div class="chart-container">
+                    <canvas id="radarChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h3 class="chart-title">المتوسط حسب القسم</h3>
+                <div class="chart-container">
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h3 class="chart-title">توزيع الإجابات</h3>
+                <div class="chart-container">
+                    <canvas id="doughnutChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="table-card">
+            <h3 class="chart-title">آخر 20 إجابة</h3>
+            <div class="table-actions">
+                <button class="btn-export" id="exportCsvBtn">📥 تصدير CSV</button>
+                <button class="btn-export" id="printBtn">🖨️ طباعة</button>
+            </div>
+            <div style="overflow-x: auto;">
+                <table id="responsesTable">
+                    <thead>
+                        <tr>
+                            <th>التاريخ والوقت</th>
+                            <th>القسم</th>
+                            <th>س1</th>
+                            <th>س2</th>
+                            <th>س3</th>
+                            <th>س4</th>
+                            <th>س5</th>
+                            <th>س6</th>
+                            <th>ملاحظة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr class="table-empty">
+                            <td colspan="9">لا توجد بيانات حتى الآن</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+    
+    <!-- ADMIN MODAL -->
+    <div class="modal" id="adminModal">
+        <div class="modal-content">
+            <div class="modal-header">الوصول الإداري</div>
+            <input type="password" class="modal-input" id="adminPassword" placeholder="أدخل كلمة المرور" aria-label="كلمة مرور الوصول الإداري">
+            <div class="modal-actions">
+                <button class="btn-modal btn-modal-cancel" id="cancelAdminBtn">إلغاء</button>
+                <button class="btn-modal btn-modal-submit" id="submitAdminBtn">دخول</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const CONFIG = {
+            storageKey: 'tawazon_responses',
+            adminPassword: 'admin123',
+            questions: [
+                { id: 'q1', label: 'الرضا العام' },
+                { id: 'q2', label: 'وضوح المهام' },
+                { id: 'q3', label: 'دعم الإدارة' },
+                { id: 'q4', label: 'التواصل' },
+                { id: 'q5', label: 'التقدير' },
+                { id: 'q6', label: 'التوازن' }
+            ],
+            departments: ['تمريض', 'طوارئ', 'إداري', 'عيادات']
+        };
+        
+        let state = {
+            currentSection: 'hero',
+            responses: [],
+            charts: {},
+            theme: localStorage.getItem('tawazon_theme') || 'light',
+            adminMode: false
+        };
+        
+        function init() {
+            loadResponses();
+            setupEventListeners();
+            applyTheme();
+            updateProgress();
+        }
+        
+        function loadResponses() {
+            const stored = localStorage.getItem(CONFIG.storageKey);
+            state.responses = stored ? JSON.parse(stored) : [];
+        }
+        
+        function saveResponse(data) {
+            const response = {
+                timestamp: new Date().toISOString(),
+                department: data.department,
+                q1: parseInt(data.q1),
+                q2: parseInt(data.q2),
+                q3: parseInt(data.q3),
+                q4: parseInt(data.q4),
+                q5: parseInt(data.q5),
+                q6: parseInt(data.q6),
+                comment: data.openQuestion || ''
+            };
+            state.responses.push(response);
+            localStorage.setItem(CONFIG.storageKey, JSON.stringify(state.responses));
+        }
+        
+        function getFilteredResponses(department = '') {
+            return department ? state.responses.filter(r => r.department === department) : state.responses;
+        }
+        
+        function calculateAverage(values) {
+            if (values.length === 0) return 0;
+            return (values.reduce((a, b) => a + b, 0) / values.length).toFixed(2);
+        }
+        
+        function calculateKPIs(department = '') {
+            const filtered = getFilteredResponses(department);
+            if (filtered.length === 0) {
+                return { overall: 0, q1: 0, q2: 0, q3: 0, q4: 0, q5: 0, q6: 0 };
+            }
+            
+            return {
+                overall: calculateAverage([
+                    ...filtered.map(r => r.q1),
+                    ...filtered.map(r => r.q2),
+                    ...filtered.map(r => r.q3),
+                    ...filtered.map(r => r.q4),
+                    ...filtered.map(r => r.q5),
+                    ...filtered.map(r => r.q6)
+                ]),
+                q1: calculateAverage(filtered.map(r => r.q1)),
+                q2: calculateAverage(filtered.map(r => r.q2)),
+                q3: calculateAverage(filtered.map(r => r.q3)),
+                q4: calculateAverage(filtered.map(r => r.q4)),
+                q5: calculateAverage(filtered.map(r => r.q5)),
+                q6: calculateAverage(filtered.map(r => r.q6))
+            };
+        }
+        
+        function getStatusClass(value) {
+            value = parseFloat(value);
+            if (value >= 4.0) return 'good';
+            if (value >= 3.0) return 'warning';
+            return 'poor';
+        }
+        
+        function getStatusText(value) {
+            value = parseFloat(value);
+            if (value >= 4.0) return '✓ ممتاز';
+            if (value >= 3.0) return '⚠ متوسط';
+            return '✗ ضعيف';
+        }
+        
+        function showSection(sectionId) {
+            document.querySelectorAll('.hero, .survey-section, .thank-you-section, .dashboard-section').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+            state.currentSection = sectionId;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        function updateProgress() {
+            const form = document.getElementById('surveyForm');
+            const requiredFields = form.querySelectorAll('[required]');
+            const answeredFields = form.querySelectorAll('input[type="radio"]:checked, select[required]');
+            const progress = Math.round((answeredFields.length / requiredFields.length) * 100);
+            
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressPercent').textContent = progress + '%';
+        }
+        
+        function updateDashboard(department = '') {
+            const kpis = calculateKPIs(department);
+            
+            ['overall', 'q1', 'q3', 'q4', 'q5', 'q6'].forEach(key => {
+                const value = kpis[key];
+                const kpiEl = document.getElementById(`kpi${key.charAt(0).toUpperCase() + key.slice(1)}`);
+                const statusEl = document.getElementById(`status${key.charAt(0).toUpperCase() + key.slice(1)}`);
+                
+                if (kpiEl) {
+                    kpiEl.textContent = value === 0 ? '-' : value;
+                    kpiEl.parentElement.className = `kpi-card status-${getStatusClass(value)}`;
+                }
+                if (statusEl) {
+                    statusEl.textContent = value === 0 ? '-' : getStatusText(value);
+                    statusEl.className = `kpi-status ${getStatusClass(value)}`;
+                }
+            });
+            
+            updateCharts(department);
+            updateTable(department);
+        }
+        
+        function updateCharts(department = '') {
+            const filtered = getFilteredResponses(department);
+            
+            if (filtered.length === 0) {
+                ['radarChart', 'barChart', 'doughnutChart'].forEach(id => {
+                    const ctx = document.getElementById(id);
+                    if (ctx && state.charts[id]) {
+                        state.charts[id].destroy();
+                        delete state.charts[id];
+                    }
+                });
+                return;
+            }
+            
+            const radarData = {
+                labels: CONFIG.questions.map(q => q.label),
+                datasets: [{
+                    label: 'متوسط الإجابات',
+                    data: [
+                        calculateAverage(filtered.map(r => r.q1)),
+                        calculateAverage(filtered.map(r => r.q2)),
+                        calculateAverage(filtered.map(r => r.q3)),
+                        calculateAverage(filtered.map(r => r.q4)),
+                        calculateAverage(filtered.map(r => r.q5)),
+                        calculateAverage(filtered.map(r => r.q6))
+                    ],
+                    borderColor: '#1B6FA0',
+                    backgroundColor: 'rgba(27, 111, 160, 0.1)',
+                    borderWidth: 2,
+                    fill: true
+                }]
+            };
+            
+            const radarCtx = document.getElementById('radarChart').getContext('2d');
+            if (state.charts.radarChart) state.charts.radarChart.destroy();
+            state.charts.radarChart = new Chart(radarCtx, {
+                type: 'radar',
+                data: radarData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 5,
+                            ticks: { stepSize: 1 }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: true, position: 'top' }
+                    }
+                }
+            });
+            
+            const deptAverages = {};
+            CONFIG.departments.forEach(dept => {
+                const deptFiltered = filtered.filter(r => r.department === dept);
+                if (deptFiltered.length > 0) {
+                    deptAverages[dept] = calculateAverage([
+                        ...deptFiltered.map(r => r.q1),
+                        ...deptFiltered.map(r => r.q2),
+                        ...deptFiltered.map(r => r.q3),
+                        ...deptFiltered.map(r => r.q4),
+                        ...deptFiltered.map(r => r.q5),
+                        ...deptFiltered.map(r => r.q6)
+                    ]);
+                }
+            });
+            
+            const barData = {
+                labels: Object.keys(deptAverages),
+                datasets: [{
+                    label: 'المتوسط العام',
+                    data: Object.values(deptAverages),
+                    backgroundColor: '#2BA3B8',
+                    borderColor: '#1B6FA0',
+                    borderWidth: 1
+                }]
+            };
+            
+            const barCtx = document.getElementById('barChart').getContext('2d');
+            if (state.charts.barChart) state.charts.barChart.destroy();
+            state.charts.barChart = new Chart(barCtx, {
+                type: 'bar',
+                data: barData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 5
+                        }
+                    },
+                    plugins: {
+                        legend: { display: true, position: 'top' }
+                    }
+                }
+            });
+            
+            const deptCounts = {};
+            CONFIG.departments.forEach(dept => {
+                deptCounts[dept] = filtered.filter(r => r.department === dept).length;
+            });
+            
+            const doughnutData = {
+                labels: Object.keys(deptCounts),
+                datasets: [{
+                    data: Object.values(deptCounts),
+                    backgroundColor: [
+                        '#2BA3B8',
+                        '#1B6FA0',
+                        '#0D8659',
+                        '#D97706'
+                    ],
+                    borderColor: '#FFFFFF',
+                    borderWidth: 2
+                }]
+            };
+            
+            const doughnutCtx = document.getElementById('doughnutChart').getContext('2d');
+            if (state.charts.doughnutChart) state.charts.doughnutChart.destroy();
+            state.charts.doughnutChart = new Chart(doughnutCtx, {
+                type: 'doughnut',
+                data: doughnutData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: true, position: 'right' }
+                    }
+                }
+            });
+        }
+        
+        function updateTable(department = '') {
+            const filtered = getFilteredResponses(department);
+            const tbody = document.getElementById('tableBody');
+            
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr class="table-empty"><td colspan="9">لا توجد بيانات</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = filtered.slice(-20).reverse().map(r => `
+                <tr>
+                    <td>${new Date(r.timestamp).toLocaleString('ar-SA')}</td>
+                    <td>${r.department}</td>
+                    <td>${r.q1}</td>
+                    <td>${r.q2}</td>
+                    <td>${r.q3}</td>
+                    <td>${r.q4}</td>
+                    <td>${r.q5}</td>
+                    <td>${r.q6}</td>
+                    <td>${r.comment ? r.comment.substring(0, 30) + '...' : '-'}</td>
+                </tr>
+            `).join('');
+        }
+        
+        function validateForm() {
+            const form = document.getElementById('surveyForm');
+            const errors = [];
+            
+            if (!form.department.value) {
+                errors.push('department');
+                document.getElementById('error-department').classList.add('show');
+            } else {
+                document.getElementById('error-department').classList.remove('show');
+            }
+            
+            CONFIG.questions.forEach(q => {
+                if (!form[q.id] || !form[q.id].value) {
+                    errors.push(q.id);
+                    document.getElementById(`error-${q.id}`).classList.add('show');
+                } else {
+                    document.getElementById(`error-${q.id}`).classList.remove('show');
+                }
+            });
+            
+            return errors.length === 0;
+        }
+        
+        function exportCSV() {
+            const filtered = getFilteredResponses(document.getElementById('departmentFilter').value);
+            let csv = 'التاريخ والوقت,القسم,س1,س2,س3,س4,س5,س6,ملاحظة\n';
+            
+            filtered.forEach(r => {
+                const date = new Date(r.timestamp).toLocaleString('ar-SA');
+                csv += `"${date}","${r.department}",${r.q1},${r.q2},${r.q3},${r.q4},${r.q5},${r.q6},"${r.comment}"\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `tawazon-export-${new Date().toISOString().split('T')[0]}.csv`;
+            link.click();
+        }
+        
+        function applyTheme() {
+            if (state.theme === 'dark') {
+                document.documentElement.style.colorScheme = 'dark';
+                document.getElementById('themeToggle').textContent = '☀️';
+            } else {
+                document.documentElement.style.colorScheme = 'light';
+                document.getElementById('themeToggle').textContent = '🌙';
+            }
+        }
+        
+        function toggleTheme() {
+            state.theme = state.theme === 'light' ? 'dark' : 'light';
+            localStorage.setItem('tawazon_theme', state.theme);
+            applyTheme();
+        }
+        
+        function setupEventListeners() {
+            document.getElementById('startSurveyBtn').addEventListener('click', () => showSection('surveySection'));
+            document.getElementById('backHomeBtn').addEventListener('click', () => showSection('heroSection'));
+            document.getElementById('viewDashboardBtn').addEventListener('click', () => {
+                updateDashboard();
+                showSection('dashboardSection');
+            });
+            
+            document.getElementById('surveyForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (!validateForm()) return;
+                
+                const formData = new FormData(document.getElementById('surveyForm'));
+                const data = Object.fromEntries(formData);
+                saveResponse(data);
+                document.getElementById('surveyForm').reset();
+                updateProgress();
+                showSection('thankYouSection');
+            });
+            
+            document.getElementById('surveyForm').addEventListener('change', updateProgress);
+            document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+            
+            document.getElementById('adminBtn').addEventListener('click', () => {
+                document.getElementById('adminModal').classList.add('active');
+                document.getElementById('adminPassword').focus();
+            });
+            
+            document.getElementById('submitAdminBtn').addEventListener('click', () => {
+                const password = document.getElementById('adminPassword').value;
+                if (password === CONFIG.adminPassword) {
+                    state.adminMode = true;
+                    document.getElementById('adminModal').classList.remove('active');
+                    updateDashboard();
+                    showSection('dashboardSection');
+                } else {
+                    alert('كلمة مرور غير صحيحة');
+                }
+            });
+            
+            document.getElementById('cancelAdminBtn').addEventListener('click', () => {
+                document.getElementById('adminModal').classList.remove('active');
+                document.getElementById('adminPassword').value = '';
+            });
+            
+            document.getElementById('adminPassword').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') document.getElementById('submitAdminBtn').click();
+            });
+            
+            document.getElementById('departmentFilter').addEventListener('change', (e) => updateDashboard(e.target.value));
+            document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+            document.getElementById('printBtn').addEventListener('click', () => window.print());
+            
+            document.getElementById('adminModal').addEventListener('click', (e) => {
+                if (e.target.id === 'adminModal') document.getElementById('adminModal').classList.remove('active');
+            });
+        }
+        
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
+
